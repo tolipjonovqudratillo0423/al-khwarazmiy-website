@@ -46,14 +46,11 @@ const PAGE_SCHEMAS = {
   },
   curriculum: {
     title: 'Ta’lim sahifasi',
-    description: 'Ta’lim modeli, ingliz tili e’loni va 7–11-sinflar dasturini boshqaring.',
+    description: 'Ta’lim modeli va 7–11-sinflar dasturini boshqaring.',
     fields: [
       { key: 'badge', label: 'Yorliq' },
       { key: 'title', label: 'Sahifa sarlavhasi' },
       { key: 'description', label: 'Kirish matni', type: 'textarea' },
-      { key: 'englishTitle', label: 'Ingliz tili e’loni sarlavhasi' },
-      { key: 'englishDescription', label: 'Ingliz tili e’loni matni', type: 'textarea' },
-      { key: 'englishBadge', label: 'Ingliz tili e’loni yorlig‘i' },
       {
         key: 'grades',
         label: 'Sinflar va o‘quv dasturi',

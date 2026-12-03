@@ -353,9 +353,6 @@
         "badge": "O'quv Modeli",
         "title": "Maktabning Ta'lim Modeli va O'quv Rejalari",
         "description": "Muhammad al-Xorazmiy nomidagi ixtisoslashtirilgan maktab Farg'ona filialida ta'lim o'quvchilarning yosh xususiyatlari, qobiliyatlari va kelajakdagi kasbiy maqsadlariga moslashtirilgan 5 yillik (7–11-sinflar) uzluksiz tizim asosida qurilgan.",
-        "englishTitle": "Barcha fanlar qatori Ingliz tili (Chet tili) eng chuqur darajada o'rgatiladi",
-        "englishDescription": "7-sinfdan boshlab o‘quvchilarga xalqaro standartlar (CEFR B2/C1, IELTS 7.5–8.5+, SAT English) asosida xorijiy tillar intensiv o‘qitiladi hamda fan darslari ingliz tilidagi manbalar orqali olib boriladi.",
-        "englishBadge": "Chuqurlashtirilgan Ingliz Tili",
         "grades": [
           {
             "grade": "7-sinf",

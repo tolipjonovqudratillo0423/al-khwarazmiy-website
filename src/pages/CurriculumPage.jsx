@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, CheckCircle2, Award, Clock, Sparkles, Globe, Languages } from 'lucide-react';
+import { BookOpen, CheckCircle2, Award, Clock, Sparkles } from 'lucide-react';
 import ScrollReveal from '../components/ScrollReveal';
 import FloatingMathBg from '../components/FloatingMathBg';
 import { useSiteSettings } from '../context/SiteSettingsContext';
@@ -35,25 +35,6 @@ export default function CurriculumPage() {
               {content.description}
             </p>
 
-            {/* Chet tili (Ingliz tili) chuqur o'rgatilishi haqida maxsus e'lon */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-start space-x-3.5">
-                <div className="w-10 h-10 rounded-xl bg-brand-blue text-white flex items-center justify-center flex-shrink-0 shadow-sm mt-0.5">
-                  <Globe className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">
-                    {content.englishTitle}
-                  </h4>
-                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    {content.englishDescription}
-                  </p>
-                </div>
-              </div>
-              <span className="self-end sm:self-center bg-brand-navy text-amber-300 text-[11px] font-bold px-3 py-1.5 rounded-xl border border-amber-400/30 shadow-sm whitespace-nowrap">
-                {content.englishBadge}
-              </span>
-            </div>
           </div>
         </ScrollReveal>
 
