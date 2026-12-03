@@ -316,14 +316,16 @@ export default function NewsGazetteSection() {
                 delay={idx * 100}
                 className="h-full"
               >
-                <article className="bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 h-full">
+                <article className="bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1 h-full">
                   <div>
                     {/* Cover Image */}
-                    <div className="relative h-48 sm:h-52 overflow-hidden bg-slate-100">
+                    <div className="relative h-48 sm:h-52 overflow-hidden rounded-t-3xl bg-slate-100">
                       {item.coverImage ? (
                         <img
                           src={item.coverImage}
                           alt={item.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           onError={(e) => {
                             e.target.style.display = 'none';

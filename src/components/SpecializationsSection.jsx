@@ -67,13 +67,15 @@ export default function SpecializationsSection() {
               className="h-full"
             >
               <div
-                className="relative flex flex-col sm:flex-row items-stretch rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl bg-white group transition-all duration-500 border border-slate-100 h-full hover:-translate-y-1.5"
+                className="relative flex flex-col sm:flex-row items-stretch rounded-3xl shadow-lg hover:shadow-2xl bg-white group transition-all duration-500 border border-slate-100 h-full hover:-translate-y-1.5"
               >
                 {/* Card Image */}
-                <div className="sm:w-1/2 relative overflow-hidden bg-slate-900 min-h-[200px] sm:min-h-[220px]">
+                <div className="sm:w-1/2 relative overflow-hidden rounded-t-3xl sm:rounded-l-3xl sm:rounded-tr-none sm:rounded-bl-none bg-slate-900 min-h-[200px] sm:min-h-[220px]">
                   <img
                     src={item.image}
                     alt={item.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90"
                     onError={(e) => {
                       e.target.onerror = null;

@@ -3,64 +3,19 @@ import { Link } from 'react-router-dom';
 import { Globe, Smartphone, Palette, Network, Calculator, ArrowRight, CheckCircle2, Award, Languages } from 'lucide-react';
 import ScrollReveal from '../components/ScrollReveal';
 import FloatingMathBg from '../components/FloatingMathBg';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 export default function DirectionsPage() {
-  const directions = [
-    {
-      id: 'web',
-      icon: Globe,
-      title: "Web Dasturlash (Full-Stack)",
-      desc: "HTML5, modern CSS3, Tailwind CSS, JavaScript ES6+, React.js va backend uchun Node.js, Express hamda Python asoslari.",
-      path: "/web",
-      gradient: "from-blue-600 to-sky-500",
-      skills: ["Frontend ishlab chiqish", "REST API & Serverlar", "Ma'lumotlar bazalari (SQL, NoSQL)", "Vercel & Git deployment"]
-    },
-    {
-      id: 'mobil',
-      icon: Smartphone,
-      title: "Mobil Dasturlash (Android & iOS)",
-      desc: "Cross-platform mobil ilovalar yaratish, Google Flutter & Dart texnologiyalari, Android Native (Kotlin) hamda mobil UX dizayn.",
-      path: "/mobil",
-      gradient: "from-indigo-600 to-purple-500",
-      skills: ["Flutter & Dart freymvorki", "Mobil arxitektura (BLoC, Provider)", "Firebase integratsiyasi", "Play Store & App Store tayyorgarligi"]
-    },
-    {
-      id: 'grafika',
-      icon: Palette,
-      title: "Kompyuter Grafikasi & UI/UX",
-      desc: "Raqamli dizayn san'ati, foydalanuvchi tajribasi (UX), interfeys dizayni (UI), Figma, Adobe Illustrator va 3D Blender modellashtirish.",
-      path: "/grafika",
-      gradient: "from-pink-500 to-rose-500",
-      skills: ["Figma bilan professional dizayn", "Vektorli grafika & Brending", "3D modellashtirish va animatsiya", "Dizayn-tizimlar (Design Systems)"]
-    },
-    {
-      id: 'tarmoq',
-      icon: Network,
-      title: "Kompyuter Tarmoqlari & Kiberxavfsizlik",
-      desc: "Cisco uskunalari, tarmoq protokollari (TCP/IP, DNS, DHCP), marshrutizatorlar konfiguratsiyasi, Linux ma'murligi va tarmoq himoyasi.",
-      path: "/tarmoq",
-      gradient: "from-emerald-600 to-teal-500",
-      skills: ["Cisco CCNA darajasi", "Linux serverlar boshqaruvi", "Kiberxavfsizlik asoslari", "Lokal va global tarmoqlar"]
-    },
-    {
-      id: 'stem',
-      icon: Calculator,
-      title: "Aniq Fanlar: Matematika & Fizika",
-      desc: "O'quvchilar mantiqiy tafakkuri va muammolarni hal qilish salohiyatini shakllantiruvchi chuqurlashtirilgan nazariya va laboratoriya.",
-      path: "/oquv-dasturlari",
-      gradient: "from-amber-600 to-orange-500",
-      skills: ["Olimpiada masalalari", "SAT Math imtihoniga tayyorgarlik", "Fizika laboratoriya tajribalari", "Milliy A+ toifa darajasi"]
-    },
-    {
-      id: 'english',
-      icon: Languages,
-      title: "Ingliz Tili (Chet Tili) — Chuqurlashtirilgan Ta'lim",
-      desc: "Xalqaro CEFR va Cambridge standartlari, IELTS 7.5–8.5+, SAT Verbal & Reading, akademik yozuv hamda so'zlashuv intensiv amaliyotlari chuqur o'rgatiladi.",
-      path: "/oquv-dasturlari",
-      gradient: "from-sky-600 to-blue-700",
-      skills: ["IELTS 7.5+ & CEFR C1 tayyorgarligi", "SAT Reading & Writing", "Xalqaro debatlar va notiqlik", "Akademik ingliz tili (Academic English)"]
-    }
-  ];
+  const { siteInfo } = useSiteSettings();
+  const content = siteInfo.pageContent.directions;
+  const directionIcons = {
+    web: Globe,
+    mobil: Smartphone,
+    grafika: Palette,
+    tarmoq: Network,
+    stem: Calculator,
+    english: Languages
+  };
 
   return (
     <div className="pt-36 sm:pt-40 pb-16 bg-slate-50 font-poppins min-h-screen overflow-hidden relative">
@@ -77,20 +32,20 @@ export default function DirectionsPage() {
         <ScrollReveal animation="fade-up" duration={700}>
           <div className="bg-white rounded-3xl p-8 sm:p-10 shadow-sm border border-slate-100 mb-12">
             <div className="inline-block bg-brand-light text-brand-blue px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
-              Ixtisosliklar
+              {content.badge}
             </div>
             <h1 className="text-3xl sm:text-4xl font-black text-brand-navy tracking-tight mb-4">
-              Maktabimizning Asosiy Ta'lim Yo'nalishlari
+              {content.title}
             </h1>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
-              Muhammad al-Xorazmiy maktabi Farg'ona filiali ta'lim dasturi zamonaviy IT bozorining eng talabgir sohalari va fundamental aniq fanlar uyg'unligiga asoslangan.
+              {content.description}
             </p>
           </div>
         </ScrollReveal>
 
         <div className="space-y-6 sm:space-y-8">
-          {directions.map((dir, idx) => {
-            const Icon = dir.icon;
+          {content.items.map((dir, idx) => {
+            const Icon = directionIcons[dir.id] || Globe;
             return (
               <ScrollReveal
                 key={idx}

@@ -32,6 +32,8 @@ export default function PartnersSection() {
           <img
             src={partner.logo}
             alt={`${partner.name} logotipi`}
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 m-auto max-w-[104px] max-h-[64px] w-auto h-auto object-contain"
             onError={(event) => {
               event.currentTarget.style.display = 'none';

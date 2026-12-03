@@ -3,13 +3,72 @@ import { useNavigate, Link } from 'react-router-dom';
 import {
   Newspaper, Plus, Edit2, Trash2, BookOpen, Mail, BarChart3, Lock,
   LogOut, ExternalLink, CheckCircle2, AlertCircle, Eye, Search, X, Image as ImageIcon,
-  Users, Presentation, Calendar, Settings, Upload, Check, User, Target, Sparkles, Radio, Send, Building2
+  Users, Presentation, Calendar, Settings, Upload, Check, User, Target, Sparkles, Radio, Send, Building2, FileText
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { DEFAULT_PAGE_CONTENT } from '../data/pageContent';
+import { normalizeSiteSettings, useSiteSettings } from '../context/SiteSettingsContext';
+import StaticPageContentEditor from '../components/StaticPageContentEditor';
+
+const ADMIN_NAVIGATION_GROUPS = [
+  {
+    title: 'Biz haqimizda',
+    tabs: [
+      { id: 'siteInfo', label: "Maktab ma'lumotlari", icon: Settings },
+      { id: 'teachers', label: 'Rahbariyat va ustozlar', icon: Users, countKey: 'teachers' },
+      { id: 'partners', label: 'Hamkorlar', icon: Building2, countKey: 'partners' },
+      { id: 'stats', label: 'Statistika', icon: BarChart3 }
+    ]
+  },
+  {
+    title: 'Qabul',
+    tabs: [{ id: 'admissions', label: 'Qabul sahifasi', icon: FileText }]
+  },
+  {
+    title: 'Ta’lim',
+    tabs: [{ id: 'curriculum', label: 'O‘quv dasturlari', icon: BookOpen }]
+  },
+  {
+    title: 'Maktab hayoti',
+    tabs: [
+      { id: 'clubs', label: 'Klublar va loyihalar', icon: Target, countKey: 'clubs' },
+      { id: 'eventsGallery', label: 'Tadbirlar va galereya', icon: Calendar },
+      { id: 'slides', label: 'Bosh sahifa slayderi', icon: Presentation, countKey: 'slides' }
+    ]
+  },
+  {
+    title: 'Yo‘nalishlar',
+    tabs: [{ id: 'directions', label: 'Yo‘nalishlar sahifasi', icon: Target }]
+  },
+  {
+    title: 'Yangiliklar',
+    tabs: [
+      { id: 'scrollNews', label: 'Tezkor lenta', icon: Radio, countKey: 'scrollNews' },
+      { id: 'news', label: 'Maqolalar', icon: Newspaper, countKey: 'news' },
+      { id: 'gazettes', label: 'Gazeta nashrlari', icon: BookOpen, countKey: 'gazettes' }
+    ]
+  },
+  {
+    title: 'Bog‘lanish',
+    tabs: [
+      { id: 'contactInfo', label: 'Aloqa ma’lumotlari', icon: Mail },
+      { id: 'messages', label: 'Murojaatlar', icon: Send, countKey: 'unreadMessages' }
+    ]
+  },
+  {
+    title: 'Ko‘rinish',
+    tabs: [{ id: 'appearance', label: 'Sayt bezaklari', icon: Sparkles }]
+  },
+  {
+    title: 'Xavfsizlik',
+    tabs: [{ id: 'security', label: 'Hisob va parol', icon: Lock }]
+  }
+];
 
 export default function AdminDashboardPage() {
   const navigate = useNavigate();
   const { user, token, isAuthenticated, logout, changePassword, loading: authLoading } = useAuth();
+  const { updateSiteInfo: updateSharedSiteInfo } = useSiteSettings();
 
   const [activeTab, setActiveTab] = useState('teachers');
   const [teacherCategoryFilter, setTeacherCategoryFilter] = useState('all');
@@ -30,8 +89,12 @@ export default function AdminDashboardPage() {
     address: '',
     phone: '',
     email: '',
-    telegram: ''
+    telegram: '',
+    visualEffects: { snowEnabled: true, mathEnabled: true },
+    pageContent: DEFAULT_PAGE_CONTENT
   });
+  const [savingVisualSettings, setSavingVisualSettings] = useState(false);
+  const [savingPageContent, setSavingPageContent] = useState(false);
   const [news, setNews] = useState([]);
   const [gazettes, setGazettes] = useState([]);
   const [messages, setMessages] = useState([]);
@@ -203,7 +266,11 @@ export default function AdminDashboardPage() {
       // Site Info
       const resInfo = await fetch('/api/site-info');
       const dataInfo = await resInfo.json();
-      if (dataInfo.success && dataInfo.data) setSiteInfo(dataInfo.data);
+      if (dataInfo.success && dataInfo.data) {
+        const normalizedInfo = normalizeSiteSettings(dataInfo.data);
+        setSiteInfo(normalizedInfo);
+        updateSharedSiteInfo(normalizedInfo);
+      }
 
       // News
       const resNews = await fetch('/api/news');
@@ -753,6 +820,9 @@ export default function AdminDashboardPage() {
       });
       const data = await res.json();
       if (data.success) {
+        const normalizedInfo = normalizeSiteSettings(data.data || siteInfo);
+        setSiteInfo(normalizedInfo);
+        updateSharedSiteInfo(normalizedInfo);
         showNotify("Maktab ma'lumotlari muvaffaqiyatli saqlandi!");
         loadAllData();
       } else {
@@ -760,6 +830,62 @@ export default function AdminDashboardPage() {
       }
     } catch (err) {
       alert("Server bilan bog'lanishda xatolik");
+    }
+  };
+
+  const handleSaveVisualSettings = async (e) => {
+    e.preventDefault();
+    setSavingVisualSettings(true);
+    try {
+      const res = await fetch('/api/site-info', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ visualEffects: siteInfo.visualEffects })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Ko‘rinish sozlamalarini saqlab bo‘lmadi');
+      }
+
+      const normalizedInfo = normalizeSiteSettings(data.data);
+      setSiteInfo(normalizedInfo);
+      updateSharedSiteInfo(normalizedInfo);
+      showNotify('Sayt bezaklari sozlamalari saqlandi!');
+    } catch (err) {
+      alert(err.message || 'Server bilan bog‘lanishda xatolik');
+    } finally {
+      setSavingVisualSettings(false);
+    }
+  };
+
+  const handleSavePageContent = async (e, page) => {
+    e.preventDefault();
+    setSavingPageContent(true);
+    try {
+      const res = await fetch('/api/site-info', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ pageContent: siteInfo.pageContent })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Sahifa matnlarini saqlab bo‘lmadi');
+      }
+
+      const normalizedInfo = normalizeSiteSettings(data.data);
+      setSiteInfo(normalizedInfo);
+      updateSharedSiteInfo(normalizedInfo);
+      showNotify(`${page} sahifasi matnlari saqlandi!`);
+    } catch (err) {
+      alert(err.message || 'Server bilan bog‘lanishda xatolik');
+    } finally {
+      setSavingPageContent(false);
     }
   };
 
@@ -993,139 +1119,45 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* Tab Navigation (Responsive Horizontal Scroll) */}
-        <div className="flex overflow-x-auto gap-2 mb-8 bg-white p-2.5 rounded-2xl shadow-sm border border-slate-200">
-          <button
-            onClick={() => setActiveTab('teachers')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'teachers'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Users className="w-4 h-4 text-brand-sky" />
-            <span>Ustozlar & Rahbariyat ({teachers.length})</span>
-          </button>
+        {/* Admin sections */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mb-8">
+          {ADMIN_NAVIGATION_GROUPS.map((group) => (
+            <section key={group.title} className="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+              <h2 className="text-xs font-black uppercase tracking-wide text-brand-navy mb-3">{group.title}</h2>
+              <div className="flex flex-wrap gap-2">
+                {group.tabs.map((tab) => {
+                  const Icon = tab.icon;
+                  const count = {
+                    teachers: teachers.length,
+                    partners: partners.length,
+                    clubs: clubs.length,
+                    slides: slides.length,
+                    scrollNews: scrollNews.length,
+                    news: news.length,
+                    gazettes: gazettes.length,
+                    unreadMessages: messages.filter((message) => !message.read).length
+                  }[tab.countKey];
 
-          <button
-            onClick={() => setActiveTab('clubs')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'clubs'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Target className="w-4 h-4 text-pink-500" />
-            <span>Klublar & Loyihalar ({clubs.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('slides')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'slides'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Presentation className="w-4 h-4 text-emerald-400" />
-            <span>Hero Slayder ({slides.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('partners')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'partners'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Building2 className="w-4 h-4 text-sky-400" />
-            <span>Hamkorlar ({partners.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('siteInfo')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'siteInfo'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Settings className="w-4 h-4 text-amber-400" />
-            <span>Maktab Ma'lumotlari</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('scrollNews')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'scrollNews'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Radio className="w-4 h-4 text-rose-500 animate-pulse" />
-            <span>Tezkor Lenta ({scrollNews.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('news')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'news'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Newspaper className="w-4 h-4 text-rose-400" />
-            <span>Yangiliklar ({news.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('gazettes')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'gazettes'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <BookOpen className="w-4 h-4 text-cyan-400" />
-            <span>Gazeta Nashrlari ({gazettes.length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('stats')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'stats'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4 text-teal-400" />
-            <span>Statistika</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('messages')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'messages'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Mail className="w-4 h-4 text-yellow-400" />
-            <span>Xabarlar ({messages.filter(m => !m.read).length})</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('security')}
-            className={`flex-shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              activeTab === 'security'
-                ? 'bg-brand-navy text-white shadow'
-                : 'text-slate-600 hover:bg-slate-100'
-            }`}
-          >
-            <Lock className="w-4 h-4 text-slate-400" />
-            <span>Xavfsizlik</span>
-          </button>
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      aria-current={activeTab === tab.id ? 'page' : undefined}
+                      className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition cursor-pointer ${
+                        activeTab === tab.id
+                          ? 'bg-brand-navy text-white shadow'
+                          : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 flex-shrink-0" />
+                      <span>{tab.label}{tab.countKey ? ` (${count})` : ''}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </div>
 
         {/* TAB 1: TEACHERS & LEADERSHIP */}
@@ -1476,142 +1508,313 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* TAB 3: SITE INFO & ABOUT SECTION */}
-        {activeTab === 'siteInfo' && (
+        {/* SCHOOL AND CONTACT INFORMATION */}
+        {(activeTab === 'siteInfo' || activeTab === 'contactInfo') && (
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 max-w-4xl mx-auto space-y-8">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">Maktab Umumiy Ma'lumotlari va Matnlari</h2>
+              <h2 className="text-xl font-bold text-slate-900">
+                {activeTab === 'siteInfo' ? "Maktab Umumiy Ma'lumotlari va Matnlari" : 'Aloqa ma’lumotlari'}
+              </h2>
               <p className="text-xs text-slate-500 mt-1">
-                "Maktab haqida" bo'limi matnlari, 3-rasm (scroll kollaji) hamda maktab manzili va aloqa raqamlarini o'zgartirish.
+                {activeTab === 'siteInfo'
+                  ? '"Maktab haqida" bo‘limi matnlari va asosiy rasmini o‘zgartirish.'
+                  : 'Saytda ko‘rsatiladigan manzil, telefon, email va Telegram manzilini o‘zgartirish.'}
               </p>
             </div>
 
             <form onSubmit={handleSaveSiteInfo} className="space-y-6">
-              <div className="space-y-4 p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                <h3 className="font-bold text-sm text-brand-navy flex items-center space-x-2">
-                  <span>1. "Maktab haqida" bo'limi</span>
-                </h3>
-                
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Bo'lim Sarlavhasi</label>
-                  <input
-                    type="text"
-                    value={siteInfo.aboutTitle || ''}
-                    onChange={(e) => setSiteInfo({ ...siteInfo, aboutTitle: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">1-Xatboshi (Asosiy ta'rif)</label>
-                  <textarea
-                    rows={3}
-                    value={siteInfo.aboutText1 || ''}
-                    onChange={(e) => setSiteInfo({ ...siteInfo, aboutText1: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">2-Xatboshi (Fanlar va yo'nalishlar)</label>
-                  <textarea
-                    rows={3}
-                    value={siteInfo.aboutText2 || ''}
-                    onChange={(e) => setSiteInfo({ ...siteInfo, aboutText2: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    3-Rasm: Scroll Kollaji (Markazdagi surat)
-                  </label>
-                  <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
-                    <div className="w-32 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex-shrink-0">
-                      <img
-                        src={siteInfo.aboutImage || '/assets/school_collage.jpg'}
-                        alt="Preview"
-                        className="w-full h-full object-cover"
-                      />
+              {activeTab === 'siteInfo' && (
+                <div className="space-y-4 p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                  <h3 className="font-bold text-sm text-brand-navy">"Maktab haqida" bo‘limi</h3>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Bo‘lim sarlavhasi</label>
+                    <input
+                      type="text"
+                      value={siteInfo.aboutTitle || ''}
+                      onChange={(e) => setSiteInfo({ ...siteInfo, aboutTitle: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Asosiy ta’rif</label>
+                    <textarea
+                      rows={3}
+                      value={siteInfo.aboutText1 || ''}
+                      onChange={(e) => setSiteInfo({ ...siteInfo, aboutText1: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Fanlar va yo‘nalishlar haqida</label>
+                    <textarea
+                      rows={3}
+                      value={siteInfo.aboutText2 || ''}
+                      onChange={(e) => setSiteInfo({ ...siteInfo, aboutText2: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Markazdagi surat</label>
+                    <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                      <div className="w-32 h-24 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 flex-shrink-0">
+                        <img
+                          src={siteInfo.aboutImage || '/assets/school_collage.jpg'}
+                          alt="Preview"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-grow space-y-2 w-full">
+                        <input
+                          type="text"
+                          value={siteInfo.aboutImage || ''}
+                          onChange={(e) => setSiteInfo({ ...siteInfo, aboutImage: e.target.value })}
+                          className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
+                          placeholder="Rasm yo‘li yoki URL"
+                        />
+                        <label className="inline-flex items-center space-x-2 px-4 py-2 bg-brand-light hover:bg-blue-100 text-brand-blue text-xs font-bold rounded-xl cursor-pointer transition">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Kompyuterdan yangi rasm yuklash</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => handleFileUpload(e.target.files[0], (url) => setSiteInfo({ ...siteInfo, aboutImage: url }))}
+                          />
+                        </label>
+                      </div>
                     </div>
-                    <div className="flex-grow space-y-2 w-full">
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'contactInfo' && (
+                <div className="space-y-4 p-5 bg-slate-50 rounded-2xl border border-slate-100">
+                  <h3 className="font-bold text-sm text-brand-navy">Maktab aloqa ma’lumotlari</h3>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Maktab manzili</label>
+                    <input
+                      type="text"
+                      value={siteInfo.address || ''}
+                      onChange={(e) => setSiteInfo({ ...siteInfo, address: e.target.value })}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Telefon</label>
                       <input
                         type="text"
-                        value={siteInfo.aboutImage || ''}
-                        onChange={(e) => setSiteInfo({ ...siteInfo, aboutImage: e.target.value })}
-                        className="w-full px-4 py-2 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
-                        placeholder="Rasm yo'li yoki URL"
+                        value={siteInfo.phone || ''}
+                        onChange={(e) => setSiteInfo({ ...siteInfo, phone: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
                       />
-                      <label className="inline-flex items-center space-x-2 px-4 py-2 bg-brand-light hover:bg-blue-100 text-brand-blue text-xs font-bold rounded-xl cursor-pointer transition">
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>Kompyuterdan yangi rasm yuklash</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => handleFileUpload(e.target.files[0], (url) => setSiteInfo({ ...siteInfo, aboutImage: url }))}
-                        />
-                      </label>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Email</label>
+                      <input
+                        type="text"
+                        value={siteInfo.email || ''}
+                        onChange={(e) => setSiteInfo({ ...siteInfo, email: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Telegram kanal</label>
+                      <input
+                        type="text"
+                        value={siteInfo.telegram || ''}
+                        onChange={(e) => setSiteInfo({ ...siteInfo, telegram: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
+                      />
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div className="space-y-4 p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                <h3 className="font-bold text-sm text-brand-navy flex items-center space-x-2">
-                  <span>2. Maktab Aloqa Ma'lumotlari</span>
-                </h3>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Maktab Manzili</label>
-                  <input
-                    type="text"
-                    value={siteInfo.address || ''}
-                    onChange={(e) => setSiteInfo({ ...siteInfo, address: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Telefon</label>
-                    <input
-                      type="text"
-                      value={siteInfo.phone || ''}
-                      onChange={(e) => setSiteInfo({ ...siteInfo, phone: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Email</label>
-                    <input
-                      type="text"
-                      value={siteInfo.email || ''}
-                      onChange={(e) => setSiteInfo({ ...siteInfo, email: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Telegram Kanal</label>
-                    <input
-                      type="text"
-                      value={siteInfo.telegram || ''}
-                      onChange={(e) => setSiteInfo({ ...siteInfo, telegram: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-brand-blue outline-none bg-white"
-                    />
-                  </div>
-                </div>
-              </div>
+              )}
 
               <div className="flex justify-end pt-2">
                 <button
                   type="submit"
                   className="bg-brand-blue hover:bg-blue-600 text-white font-bold px-8 py-3 rounded-xl text-xs shadow-md transition cursor-pointer"
                 >
-                  O'zgarishlarni Saqlash
+                  O‘zgarishlarni saqlash
                 </button>
               </div>
             </form>
+          </div>
+        )}
+
+        {activeTab === 'appearance' && (
+          <form onSubmit={handleSaveVisualSettings} className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">Sayt bezaklari va animatsiyalar</h2>
+              <p className="text-xs text-slate-500 mt-1">
+                Matematik-fizik formulalarni sahifalarda, qorni esa faqat bosh sahifada ko‘rsatishni boshqaring.
+              </p>
+            </div>
+
+            {[
+              {
+                key: 'mathEnabled',
+                title: 'Matematika va fizika formulalari',
+                description: 'Mavjud sahifalardagi harakatlanuvchi formulalarni yoqish yoki o‘chirish.'
+              },
+              {
+                key: 'snowEnabled',
+                title: 'Bosh sahifadagi qor',
+                description: 'Qor yog‘ishi va interaktiv qor zarralarini faqat bosh sahifada yoqish yoki o‘chirish.'
+              }
+            ].map((setting) => (
+              <label key={setting.key} className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={siteInfo.visualEffects?.[setting.key] !== false}
+                  onChange={(event) => setSiteInfo((current) => ({
+                    ...current,
+                    visualEffects: {
+                      ...current.visualEffects,
+                      [setting.key]: event.target.checked
+                    }
+                  }))}
+                  className="mt-1 h-4 w-4 accent-brand-blue"
+                />
+                <span>
+                  <span className="block text-sm font-bold text-slate-900">{setting.title}</span>
+                  <span className="block text-xs text-slate-500 mt-1">{setting.description}</span>
+                </span>
+              </label>
+            ))}
+
+            <div className="flex justify-end border-t border-slate-100 pt-5">
+              <button
+                type="submit"
+                disabled={savingVisualSettings}
+                className="bg-brand-blue hover:bg-blue-700 disabled:opacity-60 text-white font-bold px-6 py-3 rounded-xl text-xs shadow-sm transition cursor-pointer"
+              >
+                {savingVisualSettings ? 'Saqlanmoqda...' : 'Sozlamalarni saqlash'}
+              </button>
+            </div>
+          </form>
+        )}
+
+        {activeTab === 'admissions' && (
+          <StaticPageContentEditor
+            page="admissions"
+            content={siteInfo.pageContent.admissions}
+            onChange={(content) => setSiteInfo((current) => ({
+              ...current,
+              pageContent: { ...current.pageContent, admissions: content }
+            }))}
+            onSubmit={(event) => handleSavePageContent(event, 'Qabul')}
+            saving={savingPageContent}
+          />
+        )}
+
+        {activeTab === 'curriculum' && (
+          <StaticPageContentEditor
+            page="curriculum"
+            content={siteInfo.pageContent.curriculum}
+            onChange={(content) => setSiteInfo((current) => ({
+              ...current,
+              pageContent: { ...current.pageContent, curriculum: content }
+            }))}
+            onSubmit={(event) => handleSavePageContent(event, 'Ta’lim')}
+            saving={savingPageContent}
+          />
+        )}
+
+        {activeTab === 'directions' && (
+          <StaticPageContentEditor
+            page="directions"
+            content={siteInfo.pageContent.directions}
+            onChange={(content) => setSiteInfo((current) => ({
+              ...current,
+              pageContent: { ...current.pageContent, directions: content }
+            }))}
+            onSubmit={(event) => handleSavePageContent(event, 'Yo‘nalishlar')}
+            saving={savingPageContent}
+          />
+        )}
+
+        {activeTab === 'eventsGallery' && (
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">Fotogalereya ({gallery.length})</h2>
+                  <p className="text-xs text-slate-500 mt-1">Maktab hayotidan suratlarni qo‘shish va o‘chirish.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGalleryForm({ title: '', src: '/assets/school_building.jpg', category: 'Darslar', date: 'Noyabr 2026' });
+                    setGalleryModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700"
+                >
+                  <Plus className="w-4 h-4" />
+                  Rasm qo‘shish
+                </button>
+              </div>
+              {gallery.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 p-5 text-center text-xs text-slate-500">Galereyada hozircha rasmlar yo‘q.</p>
+              ) : (
+                <div className="space-y-3">
+                  {gallery.map((item) => (
+                    <div key={item.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
+                      <img src={item.src} alt="" className="w-16 h-12 rounded-lg object-cover bg-slate-100" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-bold text-slate-800">{item.title}</p>
+                        <p className="text-[11px] text-slate-500">{item.category} · {item.date}</p>
+                      </div>
+                      <button type="button" onClick={() => handleDeleteGallery(item.id)} className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg" aria-label="Rasmni o‘chirish">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">Maktab tadbirlari ({events.length})</h2>
+                  <p className="text-xs text-slate-500 mt-1">Tadbirlar ro‘yxatini boshqarish.</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleOpenAddEvent}
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-blue px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-700"
+                >
+                  <Plus className="w-4 h-4" />
+                  Tadbir qo‘shish
+                </button>
+              </div>
+              {events.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 p-5 text-center text-xs text-slate-500">Rejalashtirilgan tadbirlar yo‘q.</p>
+              ) : (
+                <div className="space-y-3">
+                  {events.map((item) => (
+                    <div key={item.id} className="rounded-xl border border-slate-100 p-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-800">{item.title}</p>
+                          <p className="text-[11px] text-slate-500 mt-1">{item.date} · {item.time} · {item.location}</p>
+                        </div>
+                        <div className="flex flex-shrink-0 gap-1">
+                          <button type="button" onClick={() => handleOpenEditEvent(item)} className="p-2 text-brand-blue hover:bg-blue-50 rounded-lg" aria-label="Tadbirni tahrirlash">
+                            <Edit2 className="w-4 h-4" />
+                          </button>
+                          <button type="button" onClick={() => handleDeleteEvent(item.id)} className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg" aria-label="Tadbirni o‘chirish">
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
         )}
 

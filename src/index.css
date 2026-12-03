@@ -201,3 +201,56 @@
 .animate-gazette-float {
   animation: gazetteFloat 6s ease-in-out infinite;
 }
+
+.winter-home {
+  position: relative;
+  isolation: isolate;
+}
+
+.seasonal-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  pointer-events: none;
+}
+
+.winter-home [data-seasonal-snow-surface]::before {
+  content: "";
+  position: absolute;
+  z-index: 20;
+  top: -7px;
+  left: 6%;
+  right: 6%;
+  height: calc(7px + var(--seasonal-snow-depth, 3.5px));
+  border-radius: inherit;
+  opacity: 0.96;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  filter: drop-shadow(0 2px 1px rgba(92, 130, 157, 0.35));
+}
+
+.winter-home [data-seasonal-snow-image-edge]::before {
+  top: -14px;
+  height: 14px;
+  filter: none;
+  border-radius: inherit;
+}
+
+.winter-home [data-seasonal-snow-surface="1"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 9 C10 8 12 4 22 5 S35 11 46 8 S60 3 72 5 S88 12 101 8 S117 3 130 5 S147 12 160 8 S178 3 190 6 S197 9 200 8 L200 24 L0 24 Z' fill='%23eaf5ff'/%3E%3Cpath d='M0 9 C10 8 12 4 22 5 S35 11 46 8 S60 3 72 5 S88 12 101 8 S117 3 130 5 S147 12 160 8 S178 3 190 6 S197 9 200 8' fill='none' stroke='%237aa4c4' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+.winter-home [data-seasonal-snow-surface="2"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 8 C12 5 15 10 27 8 S42 3 55 6 S70 12 84 8 S99 3 112 6 S127 12 141 8 S156 3 169 6 S188 11 200 7 L200 24 L0 24 Z' fill='%23dceefa'/%3E%3Cpath d='M0 8 C12 5 15 10 27 8 S42 3 55 6 S70 12 84 8 S99 3 112 6 S127 12 141 8 S156 3 169 6 S188 11 200 7' fill='none' stroke='%2394c5eb' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+.winter-home [data-seasonal-snow-surface="3"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 10 C11 8 14 4 26 6 S41 11 53 8 S69 3 82 6 S98 12 112 8 S128 3 141 6 S157 12 171 8 S189 4 200 7 L200 24 L0 24 Z' fill='%23f3f9ff'/%3E%3Cpath d='M0 10 C11 8 14 4 26 6 S41 11 53 8 S69 3 82 6 S98 12 112 8 S128 3 141 6 S157 12 171 8 S189 4 200 7' fill='none' stroke='%237FA7C6' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 767px), (hover: none) {
+  .winter-home [data-seasonal-snow-surface]::before {
+    display: none;
+  }
+}

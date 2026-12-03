@@ -2,17 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, GraduationCap, Cpu, Trophy, ArrowRight, Image as ImageIcon } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 import ScrollReveal from './ScrollReveal';
 import FloatingMathBg from './FloatingMathBg';
 
+const DEFAULT_ABOUT_TEXT_1 = "Muhammad al-Xorazmiy nomidagi ixtisoslashtirilgan maktab Farg'ona filiali — zamonaviy texnologiyalar va chuqurlashtirilgan ta'lim uyg'unligiga asoslangan innovatsion davlat ta'lim maskani.";
+const DEFAULT_ABOUT_TEXT_2 = "Maktabda matematika, fizika, informatika hamda ingliz tili fanlari chuqurlashtirilgan holda oʻqitiladi. Shuningdek, o'quvchilar xalqaro SAT, WRO robototexnika va fan olimpiadalariga professional ustozlar tomonidan tayyorlanadi.";
+
 export default function AboutSection() {
   const { t } = useLanguage();
-  const [siteInfo, setSiteInfo] = useState({
-    aboutTitle: "Maktab haqida",
-    aboutText1: "Muhammad al-Xorazmiy nomidagi ixtisoslashtirilgan maktab Farg'ona filiali — zamonaviy texnologiyalar va chuqurlashtirilgan ta'lim uyg'unligiga asoslangan innovatsion davlat ta'lim maskani.",
-    aboutText2: "Maktabda matematika, fizika, informatika hamda ingliz tili fanlari chuqurlashtirilgan holda oʻqitiladi. Shuningdek, o'quvchilar xalqaro SAT, WRO robototexnika va fan olimpiadalariga professional ustozlar tomonidan tayyorlanadi.",
-    aboutImage: ""
-  });
+  const { siteInfo } = useSiteSettings();
+  const aboutText1 = siteInfo.aboutText1 ?? DEFAULT_ABOUT_TEXT_1;
+  const aboutText2 = siteInfo.aboutText2 ?? DEFAULT_ABOUT_TEXT_2;
 
   const [stats, setStats] = useState({
     students: "540+",
@@ -22,15 +23,6 @@ export default function AboutSection() {
   });
 
   useEffect(() => {
-    fetch('/api/site-info')
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.data) {
-          setSiteInfo(prev => ({ ...prev, ...data.data }));
-        }
-      })
-      .catch(() => {});
-
     fetch('/api/stats')
       .then(res => res.json())
       .then(data => {
@@ -55,12 +47,10 @@ export default function AboutSection() {
               {siteInfo.aboutTitle || "Maktab haqida"}
             </h2>
             <div className="text-gray-700 text-sm sm:text-base md:text-lg leading-relaxed space-y-4">
-              <p>
-                {siteInfo.aboutText1}
-              </p>
-              {siteInfo.aboutText2 && (
+              <p>{aboutText1}</p>
+              {aboutText2 && (
                 <p className="text-xs sm:text-sm md:text-base text-gray-600">
-                  {siteInfo.aboutText2}
+                  {aboutText2}
                 </p>
               )}
             </div>
@@ -81,6 +71,8 @@ export default function AboutSection() {
               <img
                 src={siteInfo.aboutImage}
                 alt="Muhammad al-Xorazmiy Farg'ona filiali"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-[400px] sm:h-[460px] object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 onError={(e) => {
                   e.target.style.display = 'none';

@@ -17,6 +17,8 @@ export default function Footer() {
                 <img 
                   src="/assets/logo.jpg" 
                   alt="Muhammad al-Xorazmiy maktabi" 
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover rounded-full"
                   onError={(e) => {
                     e.target.onerror = null;

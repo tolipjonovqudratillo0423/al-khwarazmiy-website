@@ -154,18 +154,20 @@ export default function StudentClubsSection() {
               className="h-full"
             >
               <div
-                className="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col justify-between group h-full relative"
+                className="bg-white rounded-3xl border border-slate-200/80 shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 flex flex-col justify-between group h-full relative"
               >
                 {/* Top Media / Banner */}
-                <div className="h-44 sm:h-48 bg-gradient-to-br from-blue-900 via-indigo-900 to-brand-navy relative overflow-hidden flex items-center justify-center p-4">
+                <div className="h-44 sm:h-48 bg-gradient-to-br from-blue-900 via-indigo-900 to-brand-navy relative overflow-hidden rounded-t-3xl flex items-center justify-center p-4">
                   {c.isEmblem ? (
                     <div className="w-28 h-28 rounded-full border-4 border-amber-300/80 shadow-2xl overflow-hidden bg-white flex items-center justify-center group-hover:scale-105 transition-transform duration-500">
-                      <img src={c.image || "/assets/logo.jpg"} alt={c.title} className="w-full h-full object-cover" />
+                      <img src={c.image || "/assets/logo.jpg"} alt={c.title} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     </div>
                   ) : c.image ? (
                     <img
                       src={c.image}
                       alt={c.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
                       onError={(e) => {
                         e.target.onerror = null;

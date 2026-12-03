@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 const fixedFormulas = [
   { text: 'a² + b² = c²', top: '6%', left: '4%', size: 'text-xl sm:text-2xl font-black', anim: 'mathFloat1', duration: 7, delay: 0 },
@@ -25,6 +26,9 @@ const fixedFormulas = [
 ];
 
 export default function FloatingMathBg({ isDark = false, className = '' }) {
+  const { siteInfo } = useSiteSettings();
+  if (siteInfo.visualEffects?.mathEnabled === false) return null;
+
   const colorClass = isDark
     ? 'text-sky-300/60 drop-shadow-[0_2px_8px_rgba(56,189,248,0.3)]'
     : 'text-[#0047AB]/40 drop-shadow-[0_1px_2px_rgba(0,71,171,0.15)]';

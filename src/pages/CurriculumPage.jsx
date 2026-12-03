@@ -3,69 +3,11 @@ import { Link } from 'react-router-dom';
 import { BookOpen, CheckCircle2, Award, Clock, Sparkles, Globe, Languages } from 'lucide-react';
 import ScrollReveal from '../components/ScrollReveal';
 import FloatingMathBg from '../components/FloatingMathBg';
+import { useSiteSettings } from '../context/SiteSettingsContext';
 
 export default function CurriculumPage() {
-  const grades = [
-    {
-      grade: "7-sinf",
-      focus: "Fundamental poydevor va IT asoslari",
-      subjects: [
-        "Chuqurlashtirilgan Matematika (Algebra & Geometriya)",
-        "Ingliz tili — Chuqurlashtirilgan ta'lim (A2-B1 Intensive)",
-        "Mantiq va Algoritmlar asoslari",
-        "Informatika va Kompyuter savodxonligi",
-        "Fizika fundamental asoslari",
-        "Speaking & Active Vocabulary klubi"
-      ]
-    },
-    {
-      grade: "8-sinf",
-      focus: "Amaliy dasturlash va Fizika laboratoriyalari",
-      subjects: [
-        "Chuqurlashtirilgan Algebra va Planimetriya",
-        "Ingliz tili — Chuqurlashtirilgan ta'lim (B1-B2 Academic & Tech English)",
-        "Fizika laboratoriya va eksperimental mashg'ulotlar",
-        "Python dasturlash tili va ma'lumotlar tuzilmasi",
-        "Web texnologiyalari (HTML5, CSS3, JavaScript)",
-        "English Debate & Public Speaking"
-      ]
-    },
-    {
-      grade: "9-sinf",
-      focus: "Ixtisoslik tanlovi va Olimpiadalar",
-      subjects: [
-        "Oliy matematika elementlari va Kombinatorika",
-        "Ingliz tili — Chuqurlashtirilgan ta'lim (B2-C1, SAT Reading & Writing asoslari)",
-        "Nazariy va amaliy fizika olimpiadalari",
-        "Web & Mobil dasturlash (React / Flutter)",
-        "Robototexnika va IoT mikrosxemalari",
-        "IELTS Foundation kursi"
-      ]
-    },
-    {
-      grade: "10-sinf",
-      focus: "Loyiha ishlari va Startaplar",
-      subjects: [
-        "Full-Stack yoki Sun'iy intellekt (AI/ML) dasturlash",
-        "Ingliz tili — Chuqurlashtirilgan ta'lim (IELTS 7.5-8.5+ intensiv dasturi)",
-        "Digital SAT Math & SAT English Verbal",
-        "Amaliy IT startap loyihalari",
-        "Xalqaro WRO va fan olimpiadalari",
-        "Mustaqil ilmiy tadqiqot ishi"
-      ]
-    },
-    {
-      grade: "11-sinf",
-      focus: "Xalqaro sertifikatlar va Universitet qabuli",
-      subjects: [
-        "SAT Mock testlar, tahlil va 1500+ ball strategiyasi",
-        "Akademik Ingliz tili — Xalqaro universitetlar esseyi va intervylar",
-        "Xalqaro to'liq grantlarga (MIT, Harvard, KAIST) hujjat topshirish",
-        "Portfolio va startap loyihasini himoya qilish",
-        "Oliy ta'limga maqsadli integratsiya"
-      ]
-    }
-  ];
+  const { siteInfo } = useSiteSettings();
+  const content = siteInfo.pageContent.curriculum;
 
   return (
     <div className="pt-36 sm:pt-40 pb-16 bg-slate-50 font-poppins min-h-screen overflow-hidden relative">
@@ -84,13 +26,13 @@ export default function CurriculumPage() {
         <ScrollReveal animation="fade-up" duration={700}>
           <div className="bg-white rounded-3xl p-8 sm:p-10 shadow-sm border border-slate-100 mb-12">
             <div className="inline-block bg-brand-light text-brand-blue px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
-              O'quv Modeli
+              {content.badge}
             </div>
             <h1 className="text-3xl sm:text-4xl font-black text-brand-navy tracking-tight mb-4">
-              Maktabning Ta'lim Modeli va O'quv Rejalari
+              {content.title}
             </h1>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl mb-6">
-              Muhammad al-Xorazmiy nomidagi ixtisoslashtirilgan maktab Farg'ona filialida ta'lim o'quvchilarning yosh xususiyatlari, qobiliyatlari va kelajakdagi kasbiy maqsadlariga moslashtirilgan 5 yillik (7–11-sinflar) uzluksiz tizim asosida qurilgan.
+              {content.description}
             </p>
 
             {/* Chet tili (Ingliz tili) chuqur o'rgatilishi haqida maxsus e'lon */}
@@ -101,22 +43,22 @@ export default function CurriculumPage() {
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900">
-                    Barcha fanlar qatori Ingliz tili (Chet tili) eng chuqur darajada o'rgatiladi
+                    {content.englishTitle}
                   </h4>
                   <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                    7-sinfdan boshlab o'quvchilarga xalqaro standartlar (CEFR B2/C1, IELTS 7.5–8.5+, SAT English) asosida xorijiy tillar intensiv o'qitiladi hamda fan darslari ingliz tilidagi manbalar orqali olib boriladi.
+                    {content.englishDescription}
                   </p>
                 </div>
               </div>
               <span className="self-end sm:self-center bg-brand-navy text-amber-300 text-[11px] font-bold px-3 py-1.5 rounded-xl border border-amber-400/30 shadow-sm whitespace-nowrap">
-                Chuqurlashtirilgan Ingliz Tili
+                {content.englishBadge}
               </span>
             </div>
           </div>
         </ScrollReveal>
 
         <div className="space-y-6">
-          {grades.map((item, idx) => (
+          {content.grades.map((item, idx) => (
             <ScrollReveal
               key={idx}
               animation="fade-up"

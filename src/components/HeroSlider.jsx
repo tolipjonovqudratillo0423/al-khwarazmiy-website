@@ -112,6 +112,9 @@ export default function HeroSlider() {
               key={slide.image || slide.id}
               src={slide.image || "/assets/school_building.jpg"}
               alt={slide.title}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-full object-cover object-center animate-fadeIn transition-transform duration-700 group-hover:scale-102"
               onError={(e) => {
                 e.target.onerror = null;

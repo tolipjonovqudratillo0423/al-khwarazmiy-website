@@ -55,6 +55,8 @@ export default function FAQSection() {
               <img
                 src="/assets/school_building.jpg"
                 alt="Muhammad al-Xorazmiy ixtisoslashtirilgan maktabi Farg'ona filiali binosi"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-90"
                 onError={(e) => {
                   e.target.onerror = null;
